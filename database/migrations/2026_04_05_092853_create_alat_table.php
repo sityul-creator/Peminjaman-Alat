@@ -10,20 +10,20 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('alat', function (Blueprint $table) {
-        $table->id();
-        $table->string('nama_alat');
-        $table->string('kode_alat')->unique();
-        $table->integer('jumlah_baik');
-        $table->integer('jumlah_rusak');
-        $table->enum('status', ['tersedia', 'dipinjam', 'rusak'])->default('tersedia'); 
-        $table->text('deskripsi')->nullable();
-        $table->string('gambar')->nullable();
-
-        $table->timestamps();
-    });
-}
+    {
+        Schema::create('alat', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama_alat');
+            // TAMBAHKAN HARGA ALAT DI SINI
+            $table->bigInteger('harga_alat')->default(0);
+            $table->integer('jumlah_baik');
+            $table->integer('jumlah_rusak');
+            $table->enum('status', ['tersedia', 'dipinjam', 'rusak'])->default('tersedia');
+            $table->text('deskripsi')->nullable();
+            $table->string('gambar')->nullable();
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

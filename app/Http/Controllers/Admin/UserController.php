@@ -10,7 +10,8 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::where('role', 'peminjam')->get();
+        // Mengambil semua user kecuali Admin
+        $users = User::whereIn('role', ['peminjam', 'petugas'])->get();
         return view('admin.user', compact('users'));
     }
 
@@ -20,16 +21,17 @@ class UserController extends Controller
             'name' => 'required',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6',
+            'role' => 'required|in:peminjam,petugas' // Validasi role
         ]);
 
         User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => bcrypt($request->password),
-            'role' => 'peminjam'
+            'role' => $request->role
         ]);
 
-        return back()->with('success', 'User berhasil ditambahkan');
+        return back()->with('success', 'User ' . $request->role . ' berhasil ditambahkan');
     }
 
     public function update(Request $request, $id)
@@ -39,26 +41,25 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required',
             'email' => 'required|email|unique:users,email,' . $id,
+            'role' => 'required|in:peminjam,petugas'
         ]);
 
         $user->name = $request->name;
         $user->email = $request->email;
+        $user->role = $request->role; // Update role
 
         if ($request->password) {
             $user->password = bcrypt($request->password);
         }
 
-        $user->role = 'peminjam';
-
         $user->save();
 
-        return back()->with('success', 'User berhasil diupdate');
+        return back()->with('success', 'Data berhasil diperbarui');
     }
 
     public function delete($id)
     {
         User::findOrFail($id)->delete();
-
         return back()->with('success', 'User dihapus');
     }
 }

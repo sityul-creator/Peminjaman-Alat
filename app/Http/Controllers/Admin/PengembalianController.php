@@ -5,68 +5,65 @@ namespace App\Http\Controllers\Admin;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Peminjaman;
-use App\Models\Alat;
 use Carbon\Carbon;
 
 class PengembalianController extends Controller
 {
     public function index()
     {
-        // yang belum dikembalikan
-        $belum = Peminjaman::with('user', 'alat')
-            ->where('status', 'dipinjam')
-            ->get();
+        $pengembalian = Peminjaman::with('user', 'alat')
+                    ->where('status', 'selesai') // ✅ disamakan
+                    ->latest()
+                    ->get();
 
-        // yang sudah dikembalikan
-        $sudah = Peminjaman::with('user', 'alat')
-            ->where('status', 'dikembalikan')
-            ->get();
-
-        return view('admin.pengembalian', compact('belum', 'sudah'));
+        return view('admin.pengembalian', compact('pengembalian'));
     }
 
     public function kembali(Request $request, $id)
-{
-    $p = Peminjaman::findOrFail($id);
-    $alat = Alat::find($p->alat_id);
+    {
+        $p = Peminjaman::with('alat')->findOrFail($id);
 
-    $today = Carbon::now();
-    $deadline = Carbon::parse($p->tanggal_kembali);
+        $today = Carbon::now();
+        $deadline = Carbon::parse($p->tanggal_kembali);
+        $kondisi = strtolower($request->kondisi);
+        $denda = 0;
 
-    $kondisi = strtolower(trim($request->kondisi));
+        // 🔥 DENDA TELAT
+        if ($today->gt($deadline)) {
+            $telat = $deadline->diffInDays($today);
+            $denda += $telat * 5000;
+        }
 
-    // hitung telat
-    $telat = $today->gt($deadline) ? $deadline->diffInDays($today) : 0;
+        // 🔥 DENDA RUSAK
+        if ($kondisi == 'rusak' && $p->alat && $p->alat->harga) {
+            $denda += $p->alat->harga * $p->jumlah;
+        }
 
-    $denda = 0;
+        // ✅ UPDATE PEMINJAMAN (FIX DI SINI)
+        $p->update([
+            'tanggal_dikembalikan' => $today,
+            'status' => 'selesai', // ✅ FIX
+            'denda' => $denda,
+            'kondisi_barang' => $kondisi,
+            'catatan' => $request->catatan,
+        ]);
 
-    // 🔥 denda telat
-    if ($telat > 0) {
-        $denda += $telat * 5000;
+        // 🔥 UPDATE STOK
+        $alat = $p->alat;
+        if ($alat) {
+            if ($kondisi == 'rusak') {
+                $alat->jumlah_rusak += $p->jumlah;
+            } else {
+                $alat->jumlah_baik += $p->jumlah;
+            }
+
+            if ($alat->jumlah_baik > 0) {
+                $alat->status = 'tersedia';
+            }
+
+            $alat->save();
+        }
+
+        return back()->with('success', 'Berhasil dikembalikan! Denda: Rp ' . number_format($denda));
     }
-
-    // 🔥 denda rusak = harga barang
-    if ($kondisi == 'rusak') {
-        $denda += $alat->harga * $p->jumlah;
-    }
-
-    // simpan
-    $p->tanggal_dikembalikan = $today;
-    $p->status = 'dikembalikan';
-    $p->denda = $denda;
-    $p->kondisi_barang = $kondisi;
-    $p->catatan = $request->catatan;
-    $p->save();
-
-    // update stok
-    if ($kondisi == 'baik') {
-        $alat->jumlah_baik += $p->jumlah;
-    } else {
-        $alat->jumlah_rusak += $p->jumlah;
-    }
-
-    $alat->save();
-
-    return back()->with('success', 'Barang dikembalikan. Denda: Rp ' . number_format($denda, 0, ',', '.'));
-}
 }

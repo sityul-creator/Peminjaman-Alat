@@ -1,80 +1,59 @@
 @extends('layouts.admin')
 
 @section('content')
-<div class="container py-4">
+<div class="container-fluid py-4">
     <div class="d-flex align-items-center justify-content-between mb-4">
         <div>
-            <h2 class="fw-bold text-dark mb-1">Dashboard Admin</h2>
-            <p class="text-muted">Welcome, <span class="fw-semibold text-primary">Mimin 👋</span></p>
+            <h2 class="fw-bolder text-dark mb-1">Dashboard Admin</h2>
+            <p class="text-muted mb-0">Selamat datang kembali, <span class="fw-bold text-primary">Administrator</span></p>
         </div>
         <div class="text-end">
-            <span class="badge bg-white text-dark border py-2 px-3 rounded-pill shadow-sm">
-                <i class="bi bi-calendar3 me-2"></i>{{ date('d M Y') }}
+            <span class="badge bg-light text-dark border py-2 px-3 rounded-pill shadow-sm">
+                <i class="bi bi-calendar3 me-2 text-primary"></i>{{ date('d M Y') }}
             </span>
         </div>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card p-3 text-center border-0 shadow-sm rounded-4">
-                <h5 class="text-muted small uppercase">Total User</h5>
-                <h3 class="fw-bold text-primary">{{ $totalUser }}</h3>
-            </div>
-        </div>
+        @php
+            $stats = [
+                ['title' => 'Total User', 'value' => $totalUser, 'color' => 'primary', 'icon' => 'people'],
+                ['title' => 'Total Alat', 'value' => $totalAlat, 'color' => 'success', 'icon' => 'flask'],
+                ['title' => 'Peminjaman', 'value' => $totalPinjam, 'color' => 'info', 'icon' => 'clipboard-check'],
+                ['title' => 'Pengembalian', 'value' => $totalKembali, 'color' => 'secondary', 'icon' => 'arrow-repeat'],
+                ['title' => 'Sedang Dipinjam', 'value' => $dipinjam, 'color' => 'warning', 'icon' => 'clock'],
+                ['title' => 'Terlambat', 'value' => $belumKembali, 'color' => 'danger', 'icon' => 'exclamation-triangle'],
+            ];
+        @endphp
 
-        <div class="col-md-4">
-            <div class="card p-3 text-center border-0 shadow-sm rounded-4">
-                <h5 class="text-muted small">Total Alat</h5>
-                <h3 class="fw-bold text-success">{{ $totalAlat }}</h3>
+        @foreach($stats as $stat)
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-3 stat-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <small class="text-muted fw-bold text-uppercase" style="font-size: 0.7rem;">{{ $stat['title'] }}</small>
+                    <i class="bi bi-{{ $stat['icon'] }} text-{{ $stat['color'] }}"></i>
+                </div>
+                <h4 class="fw-bolder mb-0 text-{{ $stat['color'] }}">{{ $stat['value'] }}</h4>
             </div>
         </div>
-
-        <div class="col-md-4">
-            <div class="card p-3 text-center border-0 shadow-sm rounded-4">
-                <h5 class="text-muted small">Total Peminjaman</h5>
-                <h3 class="fw-bold text-info">{{ $totalPinjam }}</h3>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card p-3 text-center border-0 shadow-sm rounded-4">
-                <h5 class="text-muted small">Total Pengembalian</h5>
-                <h3 class="fw-bold text-secondary">{{ $totalKembali }}</h3>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card p-3 text-center border-0 shadow-sm rounded-4 bg-warning bg-opacity-10">
-                <h5 class="text-warning-emphasis small">Sedang Dipinjam</h5>
-                <h3 class="fw-bold text-warning">{{ $dipinjam }}</h3>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card p-3 text-center border-0 shadow-sm rounded-4 bg-danger bg-opacity-10">
-                <h5 class="text-danger-emphasis small">Belum Dikembalikan</h5>
-                <h3 class="fw-bold text-danger">{{ $belumKembali }}</h3>
-            </div>
-        </div>
+        @endforeach
     </div>
 
-    <hr class="my-4">
-
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                <div class="card-header bg-white border-0 py-3">
-                    <h5 class="fw-bold mb-0">📦 Peminjaman Terbaru</h5>
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4 pb-0">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-2 text-primary"></i> Peminjaman Terbaru</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="bg-light text-muted small">
+                            <thead class="text-muted small border-bottom">
                                 <tr>
-                                    <th class="ps-4">USER</th>
-                                    <th>ALAT</th>
-                                    <th>TANGGAL</th>
-                                    <th>STATUS</th>
+                                    <th class="ps-4 py-3">USER</th>
+                                    <th class="py-3">ALAT</th>
+                                    <th class="py-3">TANGGAL</th>
+                                    <th class="py-3">STATUS</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -82,18 +61,16 @@
                                 <tr>
                                     <td class="ps-4 fw-semibold">{{ $row->user->name ?? '-' }}</td>
                                     <td>{{ $row->alat->nama_alat ?? '-' }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($row->tanggal_pinjam)->format('d/m/Y') }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($row->tanggal_pinjam)->format('d M Y') }}</td>
                                     <td>
-                                        @if($row->status == 'dipinjam')
-                                            <span class="badge rounded-pill bg-warning text-dark">Active</span>
-                                        @else
-                                            <span class="badge rounded-pill bg-success">Returned</span>
-                                        @endif
+                                        <span class="badge rounded-pill px-3 {{ $row->status == 'dipinjam' ? 'bg-warning text-dark' : 'bg-success' }}">
+                                            {{ ucfirst($row->status) }}
+                                        </span>
                                     </td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="4" class="text-center py-4 text-muted">Belum ada aktivitas hari ini.</td>
+                                    <td colspan="4" class="text-center py-5 text-muted">Belum ada aktivitas.</td>
                                 </tr>
                                 @endforelse
                             </tbody>
@@ -102,9 +79,12 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
 
 <style>
-    .card { transition: 0.3s; }
-    .card:hover { transform: translateY(-3px); }
+    .stat-card { transition: all 0.3s ease; border: 1px solid rgba(0,0,0,0.05); }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important; }
+    .badge { font-weight: 600; font-size: 0.75rem; }
 </style>
 @endsection

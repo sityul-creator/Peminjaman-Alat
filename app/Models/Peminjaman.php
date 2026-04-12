@@ -8,7 +8,7 @@ class Peminjaman extends Model
 {
     protected $table = 'peminjaman';
 
-protected $fillable = [
+    protected $fillable = [
     'user_id',
     'alat_id',
     'jumlah',
@@ -18,15 +18,17 @@ protected $fillable = [
     'status',
     'denda',
     'kondisi_barang',
-    'catatan'
+    'catatan',
+    'catatan_peminjam' // 🔥 WAJIB
 ];
-public function user()
-{
-    return $this->belongsTo(User::class);
-}
 
-public function alat()
-{
-    return $this->belongsTo(Alat::class);
-}
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function alat()
+    {
+        return $this->belongsTo(Alat::class);
+    }
 }
