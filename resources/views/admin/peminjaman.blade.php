@@ -9,9 +9,6 @@
                 <small class="text-muted">Manajemen Data &raquo; Peminjaman</small>
             </nav>
         </div>
-        <button class="btn btn-success rounded-pill px-4 shadow-sm">
-            <i class="bi bi-plus-lg me-1"></i> Tambah Data
-        </button>
     </div>
 
     <div class="card shadow-sm border-0 rounded-4">

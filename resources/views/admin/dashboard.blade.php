@@ -21,7 +21,6 @@
                 ['title' => 'Total Alat', 'value' => $totalAlat, 'color' => 'success', 'icon' => 'flask'],
                 ['title' => 'Peminjaman', 'value' => $totalPinjam, 'color' => 'info', 'icon' => 'clipboard-check'],
                 ['title' => 'Pengembalian', 'value' => $totalKembali, 'color' => 'secondary', 'icon' => 'arrow-repeat'],
-                ['title' => 'Sedang Dipinjam', 'value' => $dipinjam, 'color' => 'warning', 'icon' => 'clock'],
                 ['title' => 'Terlambat', 'value' => $belumKembali, 'color' => 'danger', 'icon' => 'exclamation-triangle'],
             ];
         @endphp

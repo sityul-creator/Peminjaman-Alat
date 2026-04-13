@@ -72,7 +72,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('peminjam.alat.index') ? 'active fw-bold' : '' }}" href="{{ route('peminjam.alat.index') }}">
+                    <a class="nav-link {{ request()->routeIs('peminjam.alat_daftar') ? 'active fw-bold' : '' }}" href="{{ route('peminjam.alat_daftar') }}">
                         <i class="bi bi-tools me-1"></i> Pinjam Alat
                     </a>
                 </li>

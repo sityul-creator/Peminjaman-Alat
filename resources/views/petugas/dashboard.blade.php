@@ -15,7 +15,7 @@
                 <div class="card-body">
                     <h6 class="text-uppercase fw-bold opacity-75">Perlu Disetujui</h6>
                     <h2 class="display-5 fw-bold">{{ $perlu_disetujui }}</h2>
-                    <a href="{{ route('petugas.pinjam.index') }}" class="btn btn-sm btn-light mt-2 shadow-sm">Lihat Daftar</a>
+                    <a href="{{ route('petugas.pinjam_index') }}" class="btn btn-sm btn-light mt-2 shadow-sm">Lihat Daftar</a>
                 </div>
             </div>
         </div>

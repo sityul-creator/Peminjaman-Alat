@@ -71,39 +71,40 @@ class PetugasController extends Controller
     $p = Peminjaman::findOrFail($id);
     $alat = Alat::findOrFail($p->alat_id);
 
-    // 1. Ambil tanggal saja (abaikan jam/menit/detik)
+    // Ambil tanggal
     $deadline = Carbon::parse($p->tanggal_kembali)->startOfDay();
     $hari_ini = Carbon::now()->startOfDay();
 
     $denda_telat = 0;
 
-    // 2. Hitung selisih hari secara bulat
     if ($hari_ini->gt($deadline)) {
         $selisih_hari = $deadline->diffInDays($hari_ini);
         $denda_telat = $selisih_hari * 5000;
     }
 
-    // 3. Ambil denda kerusakan dari input petugas
     $denda_fisik = $request->input('denda_kerusakan', 0);
-
-    // 4. Total Denda (Denda Telat + Denda Fisik)
     $total_denda = $denda_telat + $denda_fisik;
 
-    $kondisi = $p->catatan_peminjam;
+    // 🔥 AMBIL DATA YANG BENAR
+    $jumlahBaik = $p->jumlah_baik ?? 0;
+    $jumlahRusak = $p->jumlah_rusak ?? 0;
 
-    // Logika update stok
-    if ($kondisi == 'rusak') {
-        $alat->increment('jumlah_rusak', $p->jumlah);
-    } else {
-        $alat->increment('jumlah_baik', $p->jumlah);
+    // 🔥 UPDATE STOK SESUAI KONDISI ASLI
+    if ($jumlahBaik > 0) {
+        $alat->increment('jumlah_baik', $jumlahBaik);
     }
 
+    if ($jumlahRusak > 0) {
+        $alat->increment('jumlah_rusak', $jumlahRusak);
+    }
+
+    // UPDATE PEMINJAMAN
     $p->update([
         'status' => 'selesai',
         'tanggal_dikembalikan' => now(),
         'tanggal_real_kembali' => now(),
         'denda' => $total_denda,
-        'kondisi_barang' => $kondisi
+        'kondisi_barang' => $jumlahRusak > 0 ? 'rusak' : 'baik'
     ]);
 
     return back()->with('success', 'Berhasil! Total denda: Rp ' . number_format($total_denda, 0, ',', '.'));

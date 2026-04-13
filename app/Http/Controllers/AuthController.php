@@ -9,96 +9,66 @@ use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
-
-    public function loginPeminjam()
-{
-    return view('auth.login'); // halaman login peminjam
-}
-
-public function loginAdmin()
-{
-    return view('auth.login_admin'); // halaman login admin
-}
-
-public function loginPetugas()
-{
-    return view('auth.login_petugas'); // halaman login petugas
-}
-
-public function register()
-{
-    return view('auth.register'); // halaman register peminjam
-}
-
-
-public function prosesLoginPeminjam(Request $request) //proses login peminjam
-{
-    $data = $request->only('email', 'password');
-
-    if (Auth::attempt($data)) {
-        if (Auth::user()->role == 'peminjam') {
-            return redirect('/peminjam/dashboard');
-        } else {
-            Auth::logout();
-            return back()->with('error', 'Bukan akun peminjam!');
-        }
+    // ================= LOGIN =================
+    public function login()
+    {
+        return view('auth.login');
     }
 
-    return back()->with('error', 'Email atau password salah!');
-}
+    public function loginProses(Request $request)
+    {
+        $data = $request->only('email', 'password');
 
-public function prosesLoginAdmin(Request $request) //proses login admin
-{
-    $data = $request->only('email', 'password');
+        if (Auth::attempt($data)) {
 
-    if (Auth::attempt($data)) {
-        if (Auth::user()->role == 'admin') {
-            return redirect('/admin/dashboard');
-        } else {
-            Auth::logout();
-            return back()->with('error', 'Bukan akun admin!');
+            $request->session()->regenerate();
+
+            // CEK ROLE
+            if (auth()->user()->role == 'admin') {
+                return redirect('/admin/dashboard');
+            } elseif (auth()->user()->role == 'petugas') {
+                return redirect('/petugas/dashboard');
+            } else {
+                return redirect('/peminjam/dashboard');
+            }
         }
+
+        return back()->with('error', 'Email atau password salah!');
     }
 
-    return back()->with('error', 'Email atau password salah!');
-}
-
-public function prosesLoginPetugas(Request $request) //proses login petugas
-{
-    $data = $request->only('email', 'password');
-
-    if (Auth::attempt($data)) {
-        if (Auth::user()->role == 'petugas') {
-            return redirect('/petugas/dashboard');
-        } else {
-            Auth::logout();
-            return back()->with('error', 'Bukan akun petugas!');
-        }
+    // ================= REGISTER =================
+    public function register()
+    {
+        return view('auth.register');
     }
 
-    return back()->with('error', 'Email atau password salah!');
-}
+    public function prosesRegister(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email|unique:users',
+            'password' => 'required|min:6',
+        ]);
 
-public function prosesRegister(Request $request)
-{
-    $request->validate([
-        'name' => 'required',
-        'email' => 'required|email|unique:users',
-        'password' => 'required|min:6',
-    ]);
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => 'peminjam'
+        ]);
 
-    // SIMPAN USER
-    $user = User::create([
-        'name' => $request->name,
-        'email' => $request->email,
-        'password' => Hash::make($request->password),
-        'role' => 'peminjam' // default peminjam
-    ]);
+        Auth::login($user);
 
-    // AUTO LOGIN
-    Auth::login($user);
+        return redirect('/peminjam/dashboard');
+    }
 
-    // REDIRECT KE DASHBOARD PEMINJAM
-    return redirect('/peminjam/dashboard');
-}
+    // ================= LOGOUT =================
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
 }

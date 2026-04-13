@@ -59,7 +59,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="{{ route('petugas.pinjam.index') }}" class="nav-link {{ request()->routeIs('petugas.pinjam.index') ? 'active' : '' }}">
+                    <a href="{{ route('petugas.pinjam_index') }}" class="nav-link {{ request()->routeIs('petugas.pinjam_index') ? 'active' : '' }}">
                         <i class="bi bi-clipboard-check me-3"></i> Persetujuan
                     </a>
                 </li>

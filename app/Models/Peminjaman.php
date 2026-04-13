@@ -12,14 +12,22 @@ class Peminjaman extends Model
     'user_id',
     'alat_id',
     'jumlah',
+
+    'jumlah_kembali',
+    'jumlah_baik',
+    'jumlah_rusak',
+    'jumlah_hilang',
+
     'tanggal_pinjam',
     'tanggal_kembali',
     'tanggal_dikembalikan',
+
     'status',
     'denda',
+
     'kondisi_barang',
     'catatan',
-    'catatan_peminjam' // 🔥 WAJIB
+    'catatan_peminjam'
 ];
 
     public function user()

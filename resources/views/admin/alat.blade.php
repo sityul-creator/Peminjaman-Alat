@@ -2,6 +2,22 @@
 
 @section('content')
 <div class="container-fluid py-4">
+
+    {{-- ✅ NOTIF --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h4 class="fw-bolder text-dark mb-1">Manajemen Inventaris</h4>
@@ -70,6 +86,69 @@
                             </form>
                         </td>
                     </tr>
+
+                    {{-- MODAL EDIT --}}
+                    <div class="modal fade" id="edit{{ $a->id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content rounded-4 border-0">
+                                <form action="/admin/alat/update/{{ $a->id }}" method="POST" enctype="multipart/form-data">
+                                    @csrf
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Edit Alat</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        {{-- ✅ VALIDASI EDIT --}}
+                                        @if ($errors->any())
+                                            <div class="alert alert-danger">
+                                                <ul class="mb-0">
+                                                    @foreach ($errors->all() as $error)
+                                                        <li>{{ $error }}</li>
+                                                    @endforeach
+                                                </ul>
+                                            </div>
+                                        @endif
+
+                                        <div class="mb-3">
+                                            <label>Nama Alat</label>
+                                            <input type="text" name="nama_alat" class="form-control" value="{{ $a->nama_alat }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>Harga</label>
+                                            <input type="number" name="harga_alat" class="form-control" value="{{ $a->harga_alat }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>Jumlah Baik</label>
+                                            <input type="number" name="jumlah_baik" class="form-control" value="{{ $a->jumlah_baik }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>Jumlah Rusak</label>
+                                            <input type="number" name="jumlah_rusak" class="form-control" value="{{ $a->jumlah_rusak }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>Status</label>
+                                            <select name="status" class="form-control">
+                                                <option value="tersedia" {{ $a->status == 'tersedia' ? 'selected' : '' }}>Tersedia</option>
+                                                <option value="dipinjam" {{ $a->status == 'dipinjam' ? 'selected' : '' }}>Dipinjam</option>
+                                                <option value="rusak" {{ $a->status == 'rusak' ? 'selected' : '' }}>Rusak</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>Deskripsi</label>
+                                            <textarea name="deskripsi" class="form-control">{{ $a->deskripsi }}</textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label>Gambar (opsional)</label>
+                                            <input type="file" name="gambar" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-primary">Update</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                     @endforeach
                 </tbody>
             </table>
@@ -77,8 +156,68 @@
     </div>
 </div>
 
+{{-- MODAL TAMBAH --}}
+<div class="modal fade" id="tambah" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 border-0">
+            <form action="/admin/alat/store" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Tambah Alat</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {{-- VALIDASI TAMBAH --}}
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    <div class="mb-3">
+                        <label>Nama Alat</label>
+                        <input type="text" name="nama_alat" class="form-control" value="{{ old('nama_alat') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Harga</label>
+                        <input type="number" name="harga_alat" class="form-control" value="{{ old('harga_alat') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Jumlah Baik</label>
+                        <input type="number" name="jumlah_baik" class="form-control" value="{{ old('jumlah_baik') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Jumlah Rusak</label>
+                        <input type="number" name="jumlah_rusak" class="form-control" value="{{ old('jumlah_rusak') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select name="status" class="form-control">
+                            <option value="tersedia">Tersedia</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Deskripsi</label>
+                        <textarea name="deskripsi" class="form-control">{{ old('deskripsi') }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label>Gambar</label>
+                        <input type="file" name="gambar" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <style>
-    .btn-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
-    .btn-icon:hover { background: rgba(0,0,0,0.05); }
+.btn-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+.btn-icon:hover { background: rgba(0,0,0,0.05); }
 </style>
 @endsection

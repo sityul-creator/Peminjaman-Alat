@@ -11,8 +11,8 @@
 
 <div class="container py-5">
     <div class="mb-5 text-center">
-        <h2 class="fw-bolder text-dark mb-2">Katalog Alat Musik</h2>
-        <p class="text-muted">Pilih dan ajukan peminjaman alat musik berkualitas secara praktis.</p>
+   <h2 class="fw-bolder text-dark mb-2">Katalog Inventaris</h2>
+<p class="text-muted">Pilih dan ajukan peminjaman barang berkualitas secara praktis.</p>
     </div>
 
     <div class="row row-cols-1 row-cols-md-3 g-4">
@@ -55,7 +55,9 @@
 
                     <div class="card-footer bg-white border-0 pb-4 px-4">
                         @if($item->jumlah_baik > 0)
-                            <button class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm py-2" data-bs-toggle="modal" data-bs-target="#pinjamModal{{ $item->id }}">
+                            <button class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm py-2"
+                                data-bs-toggle="modal"
+                                data-bs-target="#pinjamModal{{ $item->id }}">
                                 Ajukan Pinjam
                             </button>
                         @else
@@ -65,9 +67,59 @@
                 </div>
             </div>
 
-            {{-- Modal tetap sama tapi pastikan konsisten --}}
-            @if($item->jumlah_baik > 0)
-            @endif
+            {{-- ✅ MODAL (DITAMBAHKAN, TIDAK MENGUBAH KODE ASLI) --}}
+           @if($item->jumlah_baik > 0)
+<div class="modal fade" id="pinjamModal{{ $item->id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form action="{{ route('peminjam.pinjam.store') }}" method="POST">
+                @csrf
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajukan Peminjaman</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p><strong>{{ $item->nama_alat }}</strong></p>
+
+                    <input type="hidden" name="alat_id" value="{{ $item->id }}">
+
+                    {{-- ✅ JUMLAH --}}
+                    <div class="mb-3">
+                        <label>Jumlah Pinjam</label>
+                        <input type="number" name="jumlah" class="form-control"
+                               min="1" max="{{ $item->jumlah_baik }}" required>
+                    </div>
+
+                    {{-- ✅ TANGGAL OTOMATIS --}}
+                    <div class="mb-3">
+                        <label>Tanggal Pinjam</label>
+                        <input type="date" name="tanggal_pinjam" class="form-control"
+                               value="{{ date('Y-m-d') }}" readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Tanggal Kembali</label>
+                        <input type="date" name="tanggal_kembali" class="form-control"
+                               value="{{ date('Y-m-d', strtotime('+1 day')) }}" readonly>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        Ajukan
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+@endif
+
         @empty
             <div class="col-12 text-center py-5">
                 <div class="display-1 text-muted opacity-25 mb-3"><i class="bi bi-music-note-slash"></i></div>

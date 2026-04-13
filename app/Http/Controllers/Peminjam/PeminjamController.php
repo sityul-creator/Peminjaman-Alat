@@ -59,44 +59,61 @@ class PeminjamController extends Controller
     }
 
     public function riwayat()
-{
-    $pinjaman = Peminjaman::with('alat')
-        ->where('user_id', Auth::id())
-        ->latest()
-        ->get();
+    {
+        $pinjaman = Peminjaman::with('alat')
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->get();
 
-    foreach ($pinjaman as $p) {
-        if ($p->status == 'selesai') {
-            // Jika sudah selesai, tampilkan denda yang sudah FIX di database
-            $p->denda_estimasi = $p->denda;
-        } else if (in_array($p->status, ['dipinjam', 'proses_kembali'])) {
-            // Jika masih dipinjam, tampilkan estimasi denda telat saja
-            $deadline = Carbon::parse($p->tanggal_kembali)->startOfDay();
-            $hari_ini = now()->startOfDay();
+        foreach ($pinjaman as $p) {
+            if ($p->status == 'selesai') {
+                $p->denda_estimasi = $p->denda;
+            } else if (in_array($p->status, ['dipinjam', 'proses_kembali'])) {
+                $deadline = Carbon::parse($p->tanggal_kembali)->startOfDay();
+                $hari_ini = now()->startOfDay();
 
-            $p->denda_estimasi = 0;
-            if ($hari_ini->gt($deadline)) {
-                $p->denda_estimasi = $hari_ini->diffInDays($deadline) * 5000;
+                $p->denda_estimasi = 0;
+                if ($hari_ini->gt($deadline)) {
+                    $p->denda_estimasi = $hari_ini->diffInDays($deadline) * 5000;
+                }
+            } else {
+                $p->denda_estimasi = 0;
             }
-        } else {
-            $p->denda_estimasi = 0;
         }
-    }
 
-    return view('peminjam.riwayat', compact('pinjaman'));
-}
+        return view('peminjam.riwayat', compact('pinjaman'));
+    }
 
     public function ajukanKembali(Request $request, $id)
-    {
-        $pinjam = Peminjaman::where('id', $id)
-            ->where('user_id', Auth::id())
-            ->firstOrFail();
+{
+    $pinjam = Peminjaman::where('id', $id)
+        ->where('user_id', Auth::id())
+        ->firstOrFail();
 
-        $pinjam->update([
-            'status' => 'proses_kembali',
-            'catatan_peminjam' => $request->kondisi
-        ]);
+    // VALIDASI
+    $request->validate([
+        'jumlah_baik' => 'required|integer|min:0|max:' . $pinjam->jumlah,
+        'jumlah_rusak' => 'nullable|integer|min:0|max:' . $pinjam->jumlah,
+    ]);
 
-        return back()->with('success', 'Menunggu persetujuan petugas');
+    $jumlahBaik = $request->jumlah_baik;
+    $jumlahRusak = $request->jumlah_rusak ?? 0;
+
+    // 🔥 VALIDASI TOTAL
+    if (($jumlahBaik + $jumlahRusak) > $pinjam->jumlah) {
+        return back()->with('error', 'Total melebihi jumlah pinjaman!');
     }
+
+    // SIMPAN DATA
+    $pinjam->update([
+        'jumlah_baik' => $jumlahBaik,
+        'jumlah_rusak' => $jumlahRusak,
+        'jumlah_kembali' => $jumlahBaik + $jumlahRusak,
+        'jumlah_hilang' => 0,
+        'status' => 'proses_kembali',
+        'catatan_peminjam' => $jumlahRusak > 0 ? 'rusak' : 'baik'
+    ]);
+
+    return back()->with('success', 'Pengembalian berhasil diajukan!');
+}
 }

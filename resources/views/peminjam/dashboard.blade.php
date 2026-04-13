@@ -62,14 +62,5 @@
         </div>
         @endforeach
     </div>
-
-    <div class="d-grid d-md-flex gap-3">
-        <a href="{{ route('peminjam.alat.index') }}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow fw-bold">
-            <i class="bi bi-plus-circle me-2"></i> Pinjam Alat Sekarang
-        </a>
-        <a href="{{ route('peminjam.riwayat') }}" class="btn btn-outline-secondary btn-lg px-5 py-3 rounded-pill shadow-sm fw-bold">
-            <i class="bi bi-clock-history me-2"></i> Lihat Riwayat
-        </a>
-    </div>
 </div>
 @endsection
